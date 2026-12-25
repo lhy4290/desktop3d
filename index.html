@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Idea Desk Portfolio</title>
+<meta name="claude:search" content="An English-language 3D interactive portfolio: a candy-colored desk centered against a wall, with a computer, mouse, magazine, headphones, water bottle, clock, glasses, a shelf of skill books, coffee, camera, envelope and fan, plus a chair in front. Click the chair to sit down; click the computer for a first-person view of GitHub project cards on the screen; the headphones play three original synthesized songs with a mini player; the magazine flips open like a real magazine to a capstone issue and conference talk; the shelf zooms in and each book is a skill that opens into a thick hardcover; the envelope shows contact details; both drawers of the cabinet under the desk slide open to show candy, pencils, sketchbooks and a rubber duck that can be picked up and squeezed so it quacks twice; the coffee takes a sip and the bottle spills water. Sweet-and-sour pink, lemon, mint and orange toy-like style.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Huninn&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="loader"><div><i></i><i></i><i></i><i></i><br>Setting up the desk…</div></div>
+
+<canvas id="c" tabindex="0" aria-label="3D desk scene — click objects to explore"></canvas>
+
+<header>
+  <a class="brand" href="#" id="home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="15" r="9" fill="#ff4f9a" stroke="#2a1436" stroke-width="2.5"/><circle cx="27" cy="13" r="7" fill="#ffe14d" stroke="#2a1436" stroke-width="2.5"/><circle cx="23" cy="27" r="9" fill="#3fd9b8" stroke="#2a1436" stroke-width="2.5"/></svg>
+    <span><b id="brandName">Idea Desk</b><small id="brandTag">A maker full of ideas</small></span>
+  </a>
+  <nav>
+    <button data-c="pink" data-open="computer">Projects</button>
+    <button data-c="lemon" data-open="magazine">Research</button>
+    <button data-c="mint" data-open="books">Skills</button>
+    <button data-c="tang" data-open="envelope">Contact</button>
+    <a data-c="ink" id="ghLink" href="https://github.com/lhy4290" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.34c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.87.87 2.33.66.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </nav>
+</header>
+
+<div id="mp" hidden aria-label="Music player">
+  <div class="mp-disc"><i></i></div>
+  <div class="mp-info"><b id="mpTitle">Sweet &amp; Sour Candy</b><small id="mpSub"></small><span class="mp-eq"><i></i><i></i><i></i><i></i><i></i></span></div>
+  <div class="mp-btns"><button id="mpPrev" aria-label="Previous song">⏮</button><button id="mpPlay" class="big" aria-label="Play">▶</button><button id="mpNext" aria-label="Next song">⏭</button></div>
+  <input id="mpVol" type="range" min="0" max="1" step="0.05" value="0.7" aria-label="Volume">
+  <button id="mpClose" aria-label="Close music">×</button>
+</div>
+<button id="stand" hidden>Stand up</button>
+<button id="shelfBack" hidden>← Back to desk</button>
+<div id="hint">Drag to look around · <b>click things on the desk</b> to see what happens</div>
+<div id="tip"></div>
+<div id="toast"></div>
+<div id="flash"></div>
+<div id="labels"></div>
+
+<div id="sk" aria-hidden="true">
+  <div class="sk-bg" id="skBg"></div>
+  <button id="skClose" aria-label="Close book">×</button>
+  <div id="skBook">
+    <div class="sk-board"></div>
+    <div class="sk-page sk-L"><div class="sk-in" id="skL"></div></div>
+    <div class="sk-page sk-R"><div class="sk-in" id="skR"></div></div>
+    <div class="sk-cover"><div class="sk-face sk-front" id="skFront"></div><div class="sk-face sk-back"><div class="sk-page sk-L2"><div class="sk-in" id="skL2"></div></div></div></div>
+  </div>
+  <div class="sk-bar"><button class="mag-nav" id="skPrev" aria-label="Previous book">‹</button><span id="skName"></span><button class="mag-nav" id="skNext" aria-label="Next book">›</button></div>
+</div>
+<div id="mag" aria-hidden="true">
+  <div class="mag-bg" id="magBg"></div>
+  <button id="magClose" aria-label="Close magazine">×</button>
+  <div id="book"></div>
+  <div class="mag-scroll" id="magScroll"></div>
+  <div class="mag-bar"><button class="mag-nav" id="magPrev" aria-label="Previous page">‹</button><div id="magDots"></div><button class="mag-nav" id="magNext" aria-label="Next page">›</button></div>
+</div>
+<!-- Magazine pages (opened from the magazine on the desk). One <section class="pg"> = one page;
+     the first is the cover and the last the back cover. Images live in img/. -->
+<template id="magPages">
+  <section class="pg cover R">
+    <i class="blob" style="background:#ffe14d;width:70%;aspect-ratio:1;right:-22%;bottom:-18%"></i>
+    <i class="blob" style="background:#3fd9b8;width:34%;aspect-ratio:1;left:-12%;top:42%"></i>
+    <p class="logo">IDEAS</p>
+    <p class="kick" style="color:var(--ink);opacity:1">Vol.12 · Capstone Issue · 2026</p>
+    <div class="seal">ISNST 2026<br>Oral Talk</div>
+    <img class="photo" style="--r:-4deg;width:86%;margin:4% 0 0 2%;position:relative" src="img/title.jpg" alt="ISNST 2026 slide cover">
+    <p class="big" style="margin-top:auto;position:relative;font-size:2.3em">Teaching AI<br>to understand<br>dispatchers</p>
+  </section>
+
+  <section class="pg L" style="--bg:#fff2a8">
+    <p class="kick">The Problem</p>
+    <p class="big">The scheduler can’t<br>read the order note.</p>
+    <img class="photo" style="--r:-2deg;margin:.4em 0" src="img/gaps.jpg" alt="Three gaps in delivery planning">
+    <div class="tags"><span style="--c:#ffd3e6">Rules hide in chat</span><span style="--c:#d8ecff">Too many combinations</span><span style="--c:#c9f7ea">No reasons given</span></div>
+    <p class="cap" style="margin-top:auto">Case study: a copper-wire plant in northern Taiwan — heavy loads and a weight limit on every truck.</p>
+    <span class="num">1</span>
+  </section>
+
+  <section class="pg R">
+    <img class="bleed" src="img/idea.jpg" alt="Core idea: generative AI on both sides of the solver">
+    <p class="kick">The Big Idea</p>
+    <p class="big">AI isn’t the solver —<br>it stands on both sides.</p>
+    <p class="cap">Before: turn plain words into constraints.<br>After: turn the routes into plain-language reasons.</p>
+    <span class="num">2</span>
+  </section>
+
+  <section class="pg L" style="--bg:#c9f7ea">
+    <p class="kick">How It Works</p>
+    <p class="big">Three modules</p>
+    <img class="photo" style="--r:1.5deg;margin:.3em 0" src="img/arch.jpg" alt="Five-stage system architecture">
+    <div class="steps">
+      <div><b>A</b>Understand: one sentence → structured constraints</div>
+      <div><b>B</b>Route: Google Route Optimization</div>
+      <div><b>C</b>Explain: every decision in plain words</div>
+    </div>
+    <span class="num">3</span>
+  </section>
+
+  <section class="pg R" style="--bg:#fffdf8">
+    <p class="kick">What It Looks Like</p>
+    <p class="mid">“500 kg truck leaves at 9;<br>150 kg rush order by 11.”</p>
+    <img class="photo" style="--r:-1.5deg;margin:.4em 0" src="img/json.jpg" alt="Example: one sentence turned into JSON constraints">
+    <p class="cap">One sentence becomes data automatically — no hand-written JSON.</p>
+    <div class="tags"><span style="--c:#fff2a8">LangChain</span><span style="--c:#ffd3e6">Gemini 2.5 Pro</span><span style="--c:#d8ecff">Streamlit</span></div>
+    <span class="num">4</span>
+  </section>
+
+  <section class="pg L" style="--bg:#d8ecff">
+    <p class="kick">Tests &amp; Results</p>
+    <p class="big">4 scenarios —<br>bad data stopped early.</p>
+    <img class="photo" style="--r:2deg;margin:.4em 0" src="img/tests.jpg" alt="Four test scenarios">
+    <p class="cap">Complete or vague orders still get routed; missing addresses and overloads are caught before they reach the solver.</p>
+    <p class="cap" style="margin-top:auto"><b>Next:</b> measure efficiency and on-time rate with real orders.</p>
+    <span class="num">5</span>
+  </section>
+
+  <section class="pg R" style="--bg:#ff4f9a;color:#fff">
+    <i class="blob" style="background:#ffe14d;width:46%;aspect-ratio:1;right:-14%;top:-10%"></i>
+    <p class="kick" style="position:relative">Conference</p>
+    <p class="logo" style="font:700 3em/.9 var(--round);color:var(--cream);position:relative;margin:0">ISNST<br>2026</p>
+    <p class="mid" style="position:relative">International Conference · Oral Presentation</p>
+    <p class="cap" style="position:relative">Tainan, Taiwan · 2026.10.22–23<br>Presenter: Heng Yu Liu</p>
+    <img class="photo" style="--r:-3deg;width:58%;margin:0 0 0 30%;position:relative" src="img/title.jpg" alt="ISNST 2026 oral presentation slides">
+    <p class="cap" style="position:relative;margin-top:auto;background:rgba(42,20,54,.35);padding:.6em .8em;border-radius:.6em"><b>SLTM 2026</b> · Huafan University<br>Enterprise Decision Support System Combining Generative AI and Constrained Optimization</p>
+    <span class="num">6</span>
+  </section>
+
+  <section class="pg L" style="--bg:#ffe14d">
+    <i class="blob" style="background:#ff4f9a;width:44%;aspect-ratio:1;right:-14%;top:-12%"></i>
+    <p class="kick">Back Cover</p>
+    <p class="big" style="margin-top:auto;font-size:2em">Before optimizing,<br>get the rules straight.<br>After, explain the results.</p>
+    <p class="cap">That’s exactly where generative AI fits best.</p>
+    <a class="go" style="position:relative" href="https://github.com/lhy4290/Optimization" target="_blank" rel="noopener">See the project on GitHub →</a>
+    <a class="go" style="background:#fff;color:var(--ink)" href="https://isnst.eng.stust.edu.tw/2026/" target="_blank" rel="noopener">ISNST 2026 conference site →</a>
+  </section>
+</template>
+<div id="pc" role="dialog" aria-label="Computer screen: projects">
+  <div class="pc-bar"><span><i style="background:#ff4f9a"></i><i style="background:#ffe14d"></i><i style="background:#3fd9b8"></i></span><b id="pcPath"></b><button id="pcExit">Leave computer ✕</button></div>
+  <div id="pcScroll"><h2>Projects</h2><p class="sub" id="pcSub"></p><div id="pcList"></div></div>
+</div>
+
+<aside id="panel" aria-live="polite">
+  <div class="top"><div><h2 id="ptitle"></h2><p class="kicker" id="pkicker"></p></div><button id="close" aria-label="Close">×</button></div>
+  <div id="body"></div>
+</aside>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
