@@ -18,7 +18,7 @@ const CONFIG = { ...PROFILE, skills: SKILLS, certs: CERTS };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ghURL = 'https://github.com/' + encodeURIComponent(CONFIG.githubUser);
-$('ghLink').href = ghURL;
+$('ghLink').href = CONFIG.homeLink || ghURL;
 $('brandName').textContent = CONFIG.name;
 $('brandTag').textContent = CONFIG.tagline;
 

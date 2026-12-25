@@ -5,6 +5,7 @@ export const PROFILE = {
   name: 'Idea Desk',              // shown top-left
   tagline: 'A maker full of ideas',
   githubUser: 'lhy4290',          // used for the GitHub links and the repo cards
+  homeLink: 'https://lhy4290.github.io/', // where the top-right "GitHub" button goes
 
   // Shown in the envelope. k = label, v = text shown, href = link, c = card color.
   // copy: true adds a "Copy" button instead of a link arrow.
